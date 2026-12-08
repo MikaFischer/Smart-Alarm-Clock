@@ -1,4 +1,5 @@
 import datetime as dt
+import time
 
 now = dt.datetime.now()
 
@@ -19,3 +20,12 @@ while True:
 
     except ValueError:
         print("Invalid time or format, please try again (HH:MM)")
+
+print("Waiting for alarm...")
+
+while True:
+    current_time = dt.datetime.now().time()
+    if current_time >= alarm:
+        print("WAKE UP! YOUR ALARM IS RINGING!")
+        break
+    time.sleep(1)
