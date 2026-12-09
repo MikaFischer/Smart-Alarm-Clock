@@ -1,5 +1,6 @@
 import datetime as dt
 import time
+from alarms import view_alarms, set_alarm, check_alarms
 
 now = dt.datetime.now()
 alarms_list = []
@@ -27,24 +28,16 @@ while True:
     if option in valid_options:
         if option == 1:
             alarm_input = input("Set an alarm (HH:MM): ")
-            alarm_data = {}
-
-            try:
-                alarm = dt.datetime.strptime(alarm_input, '%H:%M').time()
-                alarm_data["time"] = alarm
-                alarm_data["last_fired"] = None
+            alarm_data = set_alarm(alarm_input)
+            if alarm_data is not None:
                 alarms_list.append(alarm_data)
                 print(f"Alarm successfully set for {alarm_input}")
-
-            except ValueError:
+            else:
                 print("Invalid time or format, please try again (HH:MM)")
 
+
         elif option == 2:
-            if len(alarms_list) > 0:
-                for alarm in alarms_list:
-                    print(alarm)
-            else:
-                print("There are currently no active alarms set")
+            view_alarms(alarms_list)
 
         elif option == 3:
             break
@@ -54,10 +47,7 @@ while True:
 
 
 while True:
-    current_time = dt.datetime.now().time()
-    current_date = dt.date.today()
-    for alarm in alarms_list:
-        if current_time >= alarm["time"] and current_date != alarm["last_fired"]:
-            print("WAKE UP! YOUR ALARM IS RINGING!")
-            alarm["last_fired"] = current_date
+    fired_alarms = check_alarms(alarms_list)
+    for alarm in fired_alarms:
+        print("WAKE UP! YOUR ALARM IS RINGING!")
     time.sleep(1)
