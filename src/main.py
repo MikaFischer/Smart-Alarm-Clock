@@ -1,6 +1,6 @@
 import datetime as dt
 import time
-from alarms import view_alarms, set_alarm, check_alarms
+from alarms import Alarm, view_alarms, set_alarm, check_alarms
 
 now = dt.datetime.now()
 alarms_list = []

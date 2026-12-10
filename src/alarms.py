@@ -1,6 +1,11 @@
 import datetime as dt
 from main import  alarms_list
 
+class Alarm:
+    def __init__(self, alarm_time):
+        self.time = alarm_time
+        self.last_fired = None
+
 def view_alarms(alarms_list: list[dict]) -> None:
     if alarms_list:
         for alarm in alarms_list:
