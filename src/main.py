@@ -5,11 +5,6 @@ from alarm_manager import AlarmManager
 now = dt.datetime.now()
 valid_options = list(range(1, 4))
 alarm_manager = AlarmManager()
-thread = threading.Thread(
-    target = alarm_manager.alarm_monitor,
-    name = "AlarmMonitor"
-)
-thread.start()
 
 print("======================")
 print("  SMART ALARM CLOCK")
@@ -18,6 +13,11 @@ print("======================")
 print(f"Date: {now.strftime('%A, %B %d, %Y')}")
 print(f"Current Time: {now.strftime('%H:%M:%S')}")
 print(" ")
+thread = threading.Thread(
+    target = alarm_manager.alarm_monitor,
+    name = "AlarmMonitor"
+)
+thread.start()
 while True:
     print("1. Set alarm")
     print("2. View alarms")
