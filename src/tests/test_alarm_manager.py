@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 class AlarmManagerTestCase(unittest.TestCase):
     def setUp(self):
-        self.current_datetime = dt.datetime(2026, 12, 22, 7, 31)
+        self.current_datetime = dt.datetime(2026, 12, 22, 7, 30)
         self.alarm_manager = AlarmManager(self.fake_clock)
 
     def fake_clock(self):
@@ -88,20 +88,17 @@ class AlarmManagerTestCase(unittest.TestCase):
         self.assertEqual(mock_print.call_args_list[1].args[0], alarm_2.time)
 
     def test_check_alarms(self):
-        alarm_1 = self.alarm_manager.set_alarm("7:30")
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 29)
+        alarm_1 = self.alarm_manager.set_alarm("7:30")
         fired_alarms = self.alarm_manager.check_alarms()
-
         self.assertNotIn(alarm_1, fired_alarms)
 
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 31)
         fired_alarms = self.alarm_manager.check_alarms()
-
         self.assertIn(alarm_1, fired_alarms)
 
     def test_check_alarms_multiple_calls(self):
         alarm_1 = self.alarm_manager.set_alarm("7:30")
-        self.current_datetime = dt.datetime(2026, 12, 22, 7, 31)
 
         fired_alarms = self.alarm_manager.check_alarms()
         fired_alarms_again = self.alarm_manager.check_alarms()
@@ -119,8 +116,8 @@ class AlarmManagerTestCase(unittest.TestCase):
         self.assertIn(alarm_1, fired_alarms)
 
     def test_check_alarms_exact_time(self):
-        alarm_1 = self.alarm_manager.set_alarm("7:30")
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 30)
+        alarm_1 = self.alarm_manager.set_alarm("7:30")
         fired_alarms = self.alarm_manager.check_alarms()
 
         self.assertIn(alarm_1, fired_alarms)

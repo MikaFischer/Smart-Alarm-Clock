@@ -9,9 +9,16 @@ class AlarmManager:
         self.clock = clock
 
     def set_alarm(self, alarm_input: str) -> Alarm | None:
+        current_datetime = self.clock()
+        current_time = current_datetime.time()
+        current_date = current_datetime.date()
         if isinstance(alarm_input, str):
             try:
                 alarm = Alarm(dt.datetime.strptime(alarm_input, '%H:%M').time())
+                if alarm.time >= current_time:
+                    alarm.next_fire_date = current_date
+                else:
+                    alarm.next_fire_date = current_date + dt.timedelta(days=1)
                 self.alarms.append(alarm)
                 return alarm
             except ValueError:
@@ -26,13 +33,13 @@ class AlarmManager:
             print("There are currently no active alarms set")
 
     def check_alarms(self) -> list[Alarm]:
-        current_datettime = self.clock()
-        current_time = current_datettime.time()
-        current_date = current_datettime.date()
+        current_datetime = self.clock()
+        current_time = current_datetime.time()
+        current_date = current_datetime.date()
         fired_alarms: list[Alarm] = []
         for alarm in self.alarms:
-            if current_time >= alarm.time and current_date != alarm.last_fired:
-                alarm.last_fired = current_date
+            if current_time >= alarm.time and current_date == alarm.next_fire_date:
+                alarm.next_fire_date = current_date + dt.timedelta(days=1)
                 fired_alarms.append(alarm)
         return fired_alarms
 
@@ -43,7 +50,7 @@ class AlarmManager:
                 print("WAKE UP! YOUR ALARM IS RINGING!")
             self.stop_event.wait(1)
 
-    def remove_alarm(self, alarm:Alarm) -> bool:
+    def remove_alarm(self, alarm: Alarm) -> bool:
         if alarm not in self.alarms:
             return False
 
