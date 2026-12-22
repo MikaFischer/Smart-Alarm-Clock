@@ -4,7 +4,7 @@ from alarm_manager import AlarmManager
 
 now = dt.datetime.now()
 valid_options = list(range(1, 4))
-alarm_manager = AlarmManager()
+alarm_manager = AlarmManager(dt.datetime.now)
 
 print("======================")
 print("  SMART ALARM CLOCK")

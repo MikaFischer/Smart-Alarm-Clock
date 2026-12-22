@@ -3,9 +3,10 @@ import datetime as dt
 import threading
 
 class AlarmManager:
-    def __init__(self):
+    def __init__(self, clock):
         self.alarms: list[Alarm] = []
         self.stop_event = threading.Event()
+        self.clock = clock
 
     def set_alarm(self, alarm_input: str) -> Alarm | None:
         try:
@@ -23,8 +24,9 @@ class AlarmManager:
             print("There are currently no active alarms set")
 
     def check_alarms(self) -> list[Alarm]:
-        current_time = dt.datetime.now().time()
-        current_date = dt.date.today()
+        current_datettime = self.clock()
+        current_time = current_datettime.time()
+        current_date = current_datettime.date()
         fired_alarms: list[Alarm] = []
         for alarm in self.alarms:
             if current_time >= alarm.time and current_date != alarm.last_fired:
