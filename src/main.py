@@ -3,8 +3,8 @@ import threading
 from alarm_manager import AlarmManager
 
 now = dt.datetime.now()
-valid_options = list(range(1, 4))
-alarm_manager = AlarmManager(dt.datetime.now)
+valid_options = list(range(1, 5))
+alarm_manager = AlarmManager()
 
 print("======================")
 print("  SMART ALARM CLOCK")
@@ -18,35 +18,61 @@ thread = threading.Thread(
     name = "AlarmMonitor"
 )
 thread.start()
-while True:
-    print("1. Set alarm")
-    print("2. View alarms")
-    print(" 3. Exit")
-    print(" ")
-    try:
-        option = int(input("Choose an option: "))
+try:
+    while True:
+        print("1. Set alarm")
+        print("2. View alarms")
+        print("3. Remove Alarm")
+        print("4. Exit")
+        print(" ")
+        try:
+            option = int(input("Choose an option: "))
 
-    except ValueError:
-        print("Invalid option selected")
-        continue
+        except ValueError:
+            print("Invalid option selected")
+            continue
 
-    if option in valid_options:
-        if option == 1:
-            alarm_input = input("Set an alarm (HH:MM): ")
-            alarm = alarm_manager.set_alarm(alarm_input)
-            if alarm is not None:
-                print(f"Alarm successfully set for {alarm_input}")
-            else:
-                print("Invalid time or format, please try again (HH:MM)")
+        if option in valid_options:
+            if option == 1:
+                alarm_input = input("Set an alarm (HH:MM): ")
+                alarm = alarm_manager.set_alarm(alarm_input)
+                if alarm is not None:
+                    print(f"Alarm successfully set for {alarm_input}")
+                else:
+                    print("Invalid time or format, please try again (HH:MM)")
 
 
-        elif option == 2:
-            alarm_manager.view_alarms()
+            elif option == 2:
+                alarm_manager.view_alarms()
 
-        elif option == 3:
-            alarm_manager.stop_event.set()
-            thread.join()
-            break
+            elif option == 3:
+                if alarm_manager.alarms:
+                    for index, alarm in enumerate(alarm_manager.alarms, start=1):
+                        print(f"{index}. {alarm.time}")
 
-    else:
-        print("Invalid option selected")
+                    try:
+                        selected_option = int(input("Which alarm would you like to remove? "))
+                        if 1 <= selected_option <= len(alarm_manager.alarms):
+                            selected_alarm = alarm_manager.alarms[selected_option - 1]
+                            result = alarm_manager.remove_alarm(selected_alarm)
+                            if result:
+                                print(f"Successfully deleted alarm {selected_option}")
+                            else:
+                                print("Alarm could not be deleted")
+                        else:
+                            print("The number you selected is not on the list")
+                    except ValueError:
+                        print("Please enter a valid number")
+                else:
+                    print("There are currently no active alarms set")
+
+            elif option == 4:
+                break
+
+        else:
+            print("Invalid option selected")
+except KeyboardInterrupt:
+    print("The program has been shutdown")
+finally:
+    alarm_manager.stop_event.set()
+    thread.join()

@@ -3,18 +3,20 @@ import datetime as dt
 import threading
 
 class AlarmManager:
-    def __init__(self, clock):
+    def __init__(self, clock= dt.datetime.now):
         self.alarms: list[Alarm] = []
         self.stop_event = threading.Event()
         self.clock = clock
 
     def set_alarm(self, alarm_input: str) -> Alarm | None:
-        try:
-            alarm = Alarm(dt.datetime.strptime(alarm_input, '%H:%M').time())
-            self.alarms.append(alarm)
-            return alarm
-        except ValueError:
-            return None
+        if isinstance(alarm_input, str):
+            try:
+                alarm = Alarm(dt.datetime.strptime(alarm_input, '%H:%M').time())
+                self.alarms.append(alarm)
+                return alarm
+            except ValueError:
+                return None
+        return None
 
     def view_alarms(self) -> None:
         if self.alarms:
@@ -40,3 +42,10 @@ class AlarmManager:
             for alarm in fired_alarms:
                 print("WAKE UP! YOUR ALARM IS RINGING!")
             self.stop_event.wait(1)
+
+    def remove_alarm(self, alarm:Alarm) -> bool:
+        if alarm not in self.alarms:
+            return False
+
+        self.alarms.remove(alarm)
+        return True

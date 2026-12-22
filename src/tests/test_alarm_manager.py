@@ -1,8 +1,8 @@
 import unittest
 from alarm_manager import AlarmManager
+from alarms import Alarm
 import datetime as dt
 from unittest.mock import patch
-import io
 
 class AlarmManagerTestCase(unittest.TestCase):
     def setUp(self):
@@ -12,19 +12,39 @@ class AlarmManagerTestCase(unittest.TestCase):
     def fake_clock(self):
         return self.current_datetime
 
-    def test_alarm_manager(self):
+    def test_set_alarm_success(self):
         expected_time = dt.time(7, 30)
         alarm = self.alarm_manager.set_alarm("07:30")
         self.assertIsNotNone(alarm)
         self.assertEqual(alarm.time, expected_time)
         self.assertEqual(len(self.alarm_manager.alarms), 1)
 
-    def test_alarm_manager_fail(self):
+    def test_set_alarm_invalid_time(self):
         alarm = self.alarm_manager.set_alarm("25:90")
         self.assertIsNone(alarm)
         self.assertEqual(len(self.alarm_manager.alarms), 0)
 
-    def test_multiple_alarms(self):
+    def test_set_alarm_empty_input(self):
+        alarm = self.alarm_manager.set_alarm("")
+        self.assertIsNone(alarm)
+        self.assertEqual(len(self.alarm_manager.alarms), 0)
+
+    def test_set_alarm_invalid_text(self):
+        alarm = self.alarm_manager.set_alarm("abc")
+        self.assertIsNone(alarm)
+        self.assertEqual(len(self.alarm_manager.alarms), 0)
+
+    def test_set_alarm_invalid_separator(self):
+        alarm = self.alarm_manager.set_alarm("7.30")
+        self.assertIsNone(alarm)
+        self.assertEqual(len(self.alarm_manager.alarms), 0)
+
+    def test_set_alarm_invalid_type(self):
+        alarm = self.alarm_manager.set_alarm(None)
+        self.assertIsNone(alarm)
+        self.assertEqual(len(self.alarm_manager.alarms), 0)
+
+    def test_set_alarm_multiple_alarms(self):
         expected_time_1 = dt.time(7, 30)
         expected_time_2 = dt.time(8, 30)
         expected_time_3 = dt.time(9, 15)
@@ -38,6 +58,15 @@ class AlarmManagerTestCase(unittest.TestCase):
         self.assertEqual(alarm_2.time, expected_time_2)
         self.assertEqual(alarm_3.time, expected_time_3)
         self.assertEqual(len(self.alarm_manager.alarms), 3)
+
+    def test_set_alarm_valid_alarm_and_invalid_alarm(self):
+        valid_alarm = self.alarm_manager.set_alarm("07:30")
+        invalid_alarm = self.alarm_manager.set_alarm("abc")
+
+        self.assertIsNotNone(valid_alarm)
+        self.assertIsNone(invalid_alarm)
+
+        self.assertEqual(len(self.alarm_manager.alarms), 1)
 
     def test_view_alarms_empty(self):
         with patch("builtins.print") as mock_print:
@@ -82,12 +111,11 @@ class AlarmManagerTestCase(unittest.TestCase):
 
     def test_check_alarms_next_day(self):
         alarm_1 = self.alarm_manager.set_alarm("7:30")
-        self.current_datetime = dt.datetime(2026, 12, 22, 7, 31)
         fired_alarms = self.alarm_manager.check_alarms()
         self.assertIn(alarm_1, fired_alarms)
 
         self.current_datetime = dt.datetime(2026, 12, 23, 7, 31)
-        fired_alarms= self.alarm_manager.check_alarms()
+        fired_alarms = self.alarm_manager.check_alarms()
         self.assertIn(alarm_1, fired_alarms)
 
     def test_check_alarms_exact_time(self):
@@ -96,3 +124,27 @@ class AlarmManagerTestCase(unittest.TestCase):
         fired_alarms = self.alarm_manager.check_alarms()
 
         self.assertIn(alarm_1, fired_alarms)
+
+    def test_remove_alarm_success(self):
+        alarm_1 = self.alarm_manager.set_alarm("7:30")
+        alarm_2 = self.alarm_manager.set_alarm("9:15")
+        alarm_3 = self.alarm_manager.set_alarm("10:00")
+
+        result = self.alarm_manager.remove_alarm(alarm_1)
+        self.assertTrue(result)
+        self.assertEqual(len(self.alarm_manager.alarms), 2)
+        self.assertNotIn(alarm_1, self.alarm_manager.alarms)
+        self.assertIn(alarm_2, self.alarm_manager.alarms)
+        self.assertIn(alarm_3, self.alarm_manager.alarms)
+
+    def test_remove_alarm_not_found(self):
+        alarm_1 = Alarm(dt.time(10, 00))
+        alarm_2 = self.alarm_manager.set_alarm("7:30")
+        alarm_3 = self.alarm_manager.set_alarm("9:15")
+
+        result = self.alarm_manager.remove_alarm(alarm_1)
+        self.assertFalse(result)
+        self.assertEqual(len(self.alarm_manager.alarms), 2)
+        self.assertNotIn(alarm_1, self.alarm_manager.alarms)
+        self.assertIn(alarm_2, self.alarm_manager.alarms)
+        self.assertIn(alarm_3, self.alarm_manager.alarms)
