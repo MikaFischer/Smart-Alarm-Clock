@@ -1,6 +1,7 @@
 import datetime as dt
 import threading
 from alarm_manager import AlarmManager
+from alarm_storage import save_alarms
 
 now = dt.datetime.now()
 valid_options = list(range(1, 5))
@@ -38,6 +39,8 @@ try:
                 alarm = alarm_manager.set_alarm(alarm_input)
                 if alarm is not None:
                     print(f"Alarm successfully set for {alarm_input}")
+                    save_alarms(alarm_manager.alarms)
+
                 else:
                     print("Invalid time or format, please try again (HH:MM)")
 
@@ -57,6 +60,7 @@ try:
                             result = alarm_manager.remove_alarm(selected_alarm)
                             if result:
                                 print(f"Successfully deleted alarm {selected_option}")
+                                save_alarms(alarm_manager.alarms)
                             else:
                                 print("Alarm could not be deleted")
                         else:

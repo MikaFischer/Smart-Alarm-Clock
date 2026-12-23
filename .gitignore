@@ -3,3 +3,9 @@ __pycache__/
 *.py[cod]
 .env
 .DS_Store
+alarms.json
+.egg-info/
+.pytest_cache/
+.env.
+.idea/
+.zed/

@@ -12,18 +12,18 @@ class AlarmManager:
         current_datetime = self.clock()
         current_time = current_datetime.time()
         current_date = current_datetime.date()
-        if isinstance(alarm_input, str):
-            try:
-                alarm = Alarm(dt.datetime.strptime(alarm_input, '%H:%M').time())
-                if alarm.time >= current_time:
-                    alarm.next_fire_date = current_date
-                else:
-                    alarm.next_fire_date = current_date + dt.timedelta(days=1)
-                self.alarms.append(alarm)
-                return alarm
-            except ValueError:
-                return None
-        return None
+        if not isinstance(alarm_input, str):
+            return None
+        try:
+            alarm = Alarm(dt.datetime.strptime(alarm_input, '%H:%M').time())
+            if alarm.time >= current_time:
+                alarm.next_fire_date = current_date
+            else:
+                alarm.next_fire_date = current_date + dt.timedelta(days=1)
+            self.alarms.append(alarm)
+            return alarm
+        except ValueError:
+            return None
 
     def view_alarms(self) -> None:
         if self.alarms:
