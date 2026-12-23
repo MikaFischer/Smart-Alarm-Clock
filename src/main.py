@@ -1,11 +1,12 @@
 import datetime as dt
 import threading
 from alarm_manager import AlarmManager
-from alarm_storage import save_alarms
+from alarm_storage import save_alarms, load_alarms
 
 now = dt.datetime.now()
 valid_options = list(range(1, 5))
 alarm_manager = AlarmManager()
+alarm_manager.alarms = load_alarms()
 
 print("======================")
 print("  SMART ALARM CLOCK")
