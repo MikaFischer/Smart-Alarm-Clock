@@ -16,8 +16,7 @@ class WeatherTestCase(unittest.TestCase):
                 "precipitation": [0.0, 0.3, 0.1]}}'''
         )
         alarm = Alarm(dt.time(7, 30))
-        alarm.next_fire_date = dt.date(2026, 12, 29)
-        weather_data = retrieve_weather_data(alarm)
+        weather_data = retrieve_weather_data(alarm, dt.date(2026, 12, 29))
         self.assertIsNotNone(weather_data)
         self.assertEqual(weather_data["temperature"], 10.5)
         self.assertEqual(weather_data["apparent_temperature"], 7.1)
@@ -34,8 +33,7 @@ class WeatherTestCase(unittest.TestCase):
                 "precipitation": [0.2, 0.0, 0.3, 0.1]}}'''
         )
         alarm = Alarm(dt.time(0, 0))
-        alarm.next_fire_date = dt.date(2026, 12, 29)
-        weather_data = retrieve_weather_data(alarm)
+        weather_data = retrieve_weather_data(alarm, dt.date(2026, 12, 29))
         self.assertIsNotNone(weather_data)
         self.assertEqual(weather_data["temperature"], 4.5)
         self.assertEqual(weather_data["apparent_temperature"], 3.1)
@@ -52,6 +50,5 @@ class WeatherTestCase(unittest.TestCase):
                 "precipitation": [0.0, 0.3, 0.1]}}'''
         )
         alarm = Alarm(dt.time(0, 0))
-        alarm.next_fire_date = dt.date(2026, 12, 29)
-        weather_data = retrieve_weather_data(alarm)
+        weather_data = retrieve_weather_data(alarm, dt.date(2026, 12, 29))
         self.assertIsNone(weather_data)

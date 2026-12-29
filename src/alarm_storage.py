@@ -16,7 +16,10 @@ def load_alarms(file_path: str = "alarms.json") -> list[Alarm]:
     alarms = []
     try:
         with open(file_path, "r") as save_file:
-            saved_alarms = json.load(save_file)
+            file_content = save_file.read()
+            saved_alarms = []
+            if file_content.strip():
+                saved_alarms = json.loads(file_content)
     except FileNotFoundError:
         return alarms
     except json.JSONDecodeError:

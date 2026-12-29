@@ -3,16 +3,15 @@ import json
 from alarms import Alarm
 import datetime as dt
 
-def retrieve_weather_data(alarm: Alarm) -> dict[str, float] | None:
+def retrieve_weather_data(alarm: Alarm, alarm_date: dt.date) -> dict[str, float] | None:
     required_keys = ["time","temperature_2m", "apparent_temperature", "precipitation_probability", "precipitation"]
     correct_index = None
-    alarm_date = alarm.next_fire_date.isoformat()
     url = f"https://api.open-meteo.com/v1/forecast?latitude=52.0115&longitude=4.7106&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation&models=knmi_seamless&timezone=Europe/Amsterdam&start_date={alarm_date}&end_date={alarm_date}"
     try:
         with urllib.request.urlopen(url, timeout=10) as response:
             weather_data = json.load(response)
             alarm_datetime = dt.datetime.combine(
-                alarm.next_fire_date,
+                alarm_date,
                 alarm.time
             )
     except urllib.error.HTTPError:

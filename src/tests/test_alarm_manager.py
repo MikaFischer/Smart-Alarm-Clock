@@ -91,11 +91,11 @@ class AlarmManagerTestCase(unittest.TestCase):
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 29)
         alarm_1 = self.alarm_manager.set_alarm("7:30")
         fired_alarms = self.alarm_manager.check_alarms()
-        self.assertNotIn(alarm_1, fired_alarms)
+        self.assertNotIn((alarm_1, self.current_datetime.date()), fired_alarms)
 
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 31)
         fired_alarms = self.alarm_manager.check_alarms()
-        self.assertIn(alarm_1, fired_alarms)
+        self.assertIn((alarm_1, self.current_datetime.date()), fired_alarms)
 
     def test_check_alarms_multiple_calls(self):
         alarm_1 = self.alarm_manager.set_alarm("7:30")
@@ -103,24 +103,24 @@ class AlarmManagerTestCase(unittest.TestCase):
         fired_alarms = self.alarm_manager.check_alarms()
         fired_alarms_again = self.alarm_manager.check_alarms()
 
-        self.assertIn(alarm_1, fired_alarms)
-        self.assertNotIn(alarm_1, fired_alarms_again)
+        self.assertIn((alarm_1, self.current_datetime.date()), fired_alarms)
+        self.assertNotIn((alarm_1, self.current_datetime.date()), fired_alarms_again)
 
     def test_check_alarms_next_day(self):
         alarm_1 = self.alarm_manager.set_alarm("7:30")
         fired_alarms = self.alarm_manager.check_alarms()
-        self.assertIn(alarm_1, fired_alarms)
+        self.assertIn((alarm_1, self.current_datetime.date()), fired_alarms)
 
         self.current_datetime = dt.datetime(2026, 12, 23, 7, 31)
         fired_alarms = self.alarm_manager.check_alarms()
-        self.assertIn(alarm_1, fired_alarms)
+        self.assertIn((alarm_1, self.current_datetime.date()), fired_alarms)
 
     def test_check_alarms_exact_time(self):
         self.current_datetime = dt.datetime(2026, 12, 22, 7, 30)
         alarm_1 = self.alarm_manager.set_alarm("7:30")
         fired_alarms = self.alarm_manager.check_alarms()
 
-        self.assertIn(alarm_1, fired_alarms)
+        self.assertIn((alarm_1, self.current_datetime.date()), fired_alarms)
 
     def test_remove_alarm_success(self):
         alarm_1 = self.alarm_manager.set_alarm("7:30")
