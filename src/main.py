@@ -7,6 +7,7 @@ now = dt.datetime.now()
 valid_options = list(range(1, 5))
 alarm_manager = AlarmManager()
 alarm_manager.alarms = load_alarms()
+alarm_manager.update_missed_alarms()
 
 print("======================")
 print("  SMART ALARM CLOCK")

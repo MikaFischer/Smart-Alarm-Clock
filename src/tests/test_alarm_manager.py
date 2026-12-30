@@ -145,3 +145,29 @@ class AlarmManagerTestCase(unittest.TestCase):
         self.assertNotIn(alarm_1, self.alarm_manager.alarms)
         self.assertIn(alarm_2, self.alarm_manager.alarms)
         self.assertIn(alarm_3, self.alarm_manager.alarms)
+
+    def test_update_missed_alarms_past_date(self):
+        alarm = self.alarm_manager.set_alarm("7:30")
+        alarm.next_fire_date = dt.date(2026, 12, 21)
+        self.alarm_manager.update_missed_alarms()
+        self.assertEqual(alarm.next_fire_date, dt.date(2026, 12, 23))
+
+    def test_update_missed_alarms_past_time(self):
+        alarm = self.alarm_manager.set_alarm("7:15")
+        alarm.next_fire_date = dt.date(2026, 12, 22)
+        self.alarm_manager.update_missed_alarms()
+        self.assertEqual(alarm.next_fire_date, dt.date(2026, 12, 23))
+
+    def test_update_missed_alarms_future_time(self):
+        alarm = self.alarm_manager.set_alarm("8:00")
+        alarm.next_fire_date = dt.date(2026, 12, 22)
+        self.alarm_manager.update_missed_alarms()
+        self.assertEqual(alarm.next_fire_date, dt.date(2026, 12, 22))
+
+    def test_update_missed_alarms_future_date(self):
+        alarm = self.alarm_manager.set_alarm("7:30")
+        alarm.next_fire_date = dt.date(2026, 12, 23)
+
+        self.alarm_manager.update_missed_alarms()
+
+        self.assertEqual(alarm.next_fire_date, dt.date(2026, 12, 23))
